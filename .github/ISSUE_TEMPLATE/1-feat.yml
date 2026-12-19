@@ -1,0 +1,38 @@
+name: "feat: New feature"
+description: Add something new to the site — a page, section, component or capability.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the title in the form `feat: <imperative summary>`, e.g. `feat: add contact form`.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should exist when this is done, and why is it worth adding?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Pages, components or files this is expected to touch.
+      placeholder: |
+        - src/components/Nav.tsx
+        - src/pages/contact.astro
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checklist that tells you this is finished.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Design references, open questions, links.

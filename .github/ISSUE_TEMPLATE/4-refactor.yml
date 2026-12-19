@@ -1,0 +1,32 @@
+name: "refactor: Code restructure"
+description: Restructure code without changing what the site does or how it looks.
+title: "refactor: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the title in the form `refactor: <imperative summary>`, e.g. `refactor: extract search index builder`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem with the current code
+      description: Why it's worth changing — duplication, hard to extend, confusing.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed approach
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Files affected
+  - type: checkboxes
+    id: unchanged
+    attributes:
+      label: No behaviour change
+      options:
+        - label: The site should look and behave exactly the same afterwards
+          required: true

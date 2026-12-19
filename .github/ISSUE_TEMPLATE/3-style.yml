@@ -1,0 +1,35 @@
+name: "style: Visual change"
+description: Change how something looks — colour, spacing, typography, motion — without changing what it does.
+title: "style: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the title in the form `style: <imperative summary>`, e.g. `style: soften button focus ring`.
+  - type: textarea
+    id: current
+    attributes:
+      label: Current look
+      description: What it looks like now and what's off about it. Screenshots welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: Desired look
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Both
+        - Light only
+        - Dark only
+  - type: textarea
+    id: tokens
+    attributes:
+      label: Tokens or components affected
+      description: Design tokens in global.css or UI components this changes, so the design-system page can be updated too.
+      placeholder: e.g. --ease-slide, --secondary-*, button.tsx

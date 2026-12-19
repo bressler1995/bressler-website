@@ -1,0 +1,48 @@
+name: "fix: Bug"
+description: Something is broken or behaves differently than intended.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the title in the form `fix: <what's wrong, briefly>`, e.g. `fix: nav pill drifts after resize`.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Both
+        - Light only
+        - Dark only
+        - Not sure
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / device
+      placeholder: e.g. Firefox 140, desktop · Safari, iPhone
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Screenshots, console errors, suspected cause.
