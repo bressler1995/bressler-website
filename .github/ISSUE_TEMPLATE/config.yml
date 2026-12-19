@@ -1,0 +1,3 @@
+# Every issue starts from a typed template, so titles always start with a
+# conventional-commit type and match the commits that reference them.
+blank_issues_enabled: false
