@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { navigate } from 'astro:transitions/client';
 import {
+	ArrowUp,
 	FolderGit2,
 	Home,
 	Mail,
@@ -22,6 +23,7 @@ import {
 	SheetTrigger,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { scrollToTop } from '@/scripts/scroll-sections';
 
 /**
  * Slide timing. The label's colour change is derived from the pill's geometry
@@ -234,6 +236,14 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		navigate(href);
 	};
 
+	// Only the scrolled state is intercepted; at the top the logo is a plain home
+	// link. Modified clicks keep their browser meaning (new tab, new window).
+	const onLogoClick = (e: React.MouseEvent) => {
+		if (!compact || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		scrollToTop();
+	};
+
 	const isActive = (href: string) =>
 		href === '/' ? path === '/' : path.startsWith(href);
 
@@ -268,18 +278,38 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 					    (0.875rem x 1.6 = 1.4rem) plus py-3 / py-2 (1rem / 0.5rem each
 					    side): 3.4rem at rest, 2.4rem compact. Change the links' type or
 					    padding and these follow by hand. The button's transition-all
-					    animates the size change in step with the bar compacting. */}
+					    animates the size change in step with the bar compacting.
+
+					    Once the page is scrolled it becomes a back-to-top button: BR
+					    slides out upwards as an arrow follows it in. It stays one
+					    element so keyboard focus survives the swap. */}
 					<a
-						href="/"
-						aria-label="Home"
+						href={compact ? '#top' : '/'}
+						aria-label={compact ? 'Back to top' : 'Home'}
+						onClick={onLogoClick}
 						className={cn(
 							buttonVariants({ variant: 'secondary', size: 'icon' }),
 							'gradient-secondary inset-shadow-2xs inset-shadow-white/20 shadow-sm hover:brightness-110 active:shadow-none active:brightness-95',
-							'tracking-tight duration-300 motion-reduce:transition-none',
+							'relative overflow-hidden tracking-tight duration-300 motion-reduce:transition-none',
 							compact ? 'size-[2.4rem]' : 'size-[3.4rem]'
 						)}
 					>
-						BR
+						<span
+							aria-hidden="true"
+							className={cn(
+								'transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								compact && '-translate-y-full opacity-0'
+							)}
+						>
+							BR
+						</span>
+						<ArrowUp
+							aria-hidden="true"
+							className={cn(
+								'absolute size-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								!compact && 'translate-y-full opacity-0'
+							)}
+						/>
 					</a>
 
 					{/* Desktop links — a track with one sliding selection. `relative`
