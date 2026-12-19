@@ -28,15 +28,15 @@ import { cn } from '@/lib/utils';
  * rather than being a fixed delay: it begins the moment the pill first touches
  * the destination label and finishes as the pill fully covers it.
  *
- * A fixed delay can't work here — across the four nav items first contact
- * happens anywhere from 91ms to 340ms into the move depending on how far the
- * pill travels, so one number is off by up to ~150ms at the extremes. And the
+ * A fixed delay can't work here — when the pill first touches the label varies
+ * widely with how far the pill travels, so any single number would be badly
+ * off for either the shortest or the longest hop. And the
  * label can't recolour on contact alone: --primary-foreground is only legible
  * on the pill (1.08:1 on the bare page), so the fade has to track coverage.
  */
-const SLIDE_MS = 800;
+const SLIDE_MS = 550;
 /** Must match --ease-slide in global.css. */
-const EASE = [0.33, 0, 0.2, 1] as const;
+const EASE = [0.25, 1, 0.5, 1] as const;
 /** Floor so a short hop still reads as a fade rather than a snap. */
 const MIN_FADE_MS = 140;
 
@@ -314,8 +314,8 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 										// Nav links are controls, not prose — they take the
 										// prominent face like the buttons beside them.
 										'font-heading text-body-sm focus-visible:ring-ring/85 dark:focus-visible:ring-ring/50 relative z-10 block rounded-lg px-3 outline-none focus-visible:ring-[4px]',
-										// Colour moves quickly (180ms) while the pill glides (520ms), so the
-										// label feels responsive rather than dragged along. Padding
+										// Colour timing is derived from the pill's slide (see
+										// labelTiming), so the label recolours as the pill covers it. Padding
 										// keeps the bar's own 300ms so it stays in step when the nav
 										// compacts.
 										'[transition-property:color,padding] [transition-timing-function:ease-out,var(--ease-slide)] motion-reduce:transition-none',

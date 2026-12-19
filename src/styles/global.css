@@ -427,16 +427,15 @@
     --pad-16: 7.5rem; /* 120px */
 
 
-    /* Motion. A gentle ease-in-out: it accelerates out of rest and decelerates
-       into place, which is what reads as mass, but without the long near-still
-       phase a steeper curve has at the ends.
+    /* Motion. An ease-out (easeOutQuart): it leaves at full speed and spends the
+       rest of the move decelerating into place. The pill responds the instant a
+       link is clicked, and the long, gradual settle is what keeps it smooth.
 
-       That matters at longer durations. easeInOutCubic (0.65,0,0.35,1) holds
-       still for ~120ms of an 800ms move before visibly starting, then rushes
-       the middle — the hesitation-then-jump reads as choppy. This curve starts
-       moving at ~60ms and has a flatter velocity profile (peak 2.6x mean vs
-       2.9x), so the same duration feels continuous. */
-    --ease-slide: cubic-bezier(0.33, 0, 0.2, 1);
+       The previous ease-in-out (0.33,0,0.2,1) accelerated out of rest first,
+       which at 800ms read as a lag between the click and the movement. With
+       ease-out, most of the distance is covered in the first third, so a
+       shorter duration still feels unhurried. */
+    --ease-slide: cubic-bezier(0.25, 1, 0.5, 1);
 
     /* --- Type scale ---------------------------------------------------------
        Semantic names, not raw steps: use `text-h2` for a section heading rather
