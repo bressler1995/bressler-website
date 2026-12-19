@@ -6,11 +6,20 @@ body:
   - type: markdown
     attributes:
       value: |
-        Keep the title in the form `docs: <imperative summary>`, e.g. `docs: document spacing scale`.
-  - type: textarea
-    id: what
+        Title format: `docs: <imperative summary>` — e.g. `docs: document spacing scale`. Fields marked * are required; the rest can be left blank.
+  - type: input
+    id: area
     attributes:
-      label: What needs documenting or correcting
+      label: Application / feature of interest
+      description: The part of the site this is about. Name more than one if it spans several.
+      placeholder: e.g. nav, hero globe, section spacing, design tokens, search, admin dashboard
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What needs documenting or correcting, and why.
     validations:
       required: true
   - type: input
@@ -18,3 +27,8 @@ body:
     attributes:
       label: Where
       placeholder: e.g. README.md, src/pages/design-system.astro
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Anything else pertinent — links, related issues, open questions.

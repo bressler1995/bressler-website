@@ -5,17 +5,59 @@ body:
   - type: markdown
     attributes:
       value: |
-        Keep the title in the form `chore: <imperative summary>`, e.g. `chore: upgrade Astro to v6`.
-  - type: textarea
-    id: task
+        Title format: `chore: <imperative summary>` — e.g. `chore: upgrade Astro to v6`. Fields marked * are required; the rest can be left blank.
+  - type: input
+    id: area
     attributes:
-      label: Task
-      description: What needs doing and why.
+      label: Application / feature of interest
+      description: The part of the site this is about. Name more than one if it spans several.
+      placeholder: e.g. nav, hero globe, section spacing, design tokens, search, admin dashboard
     validations:
       required: true
   - type: textarea
-    id: done
+    id: summary
     attributes:
-      label: Done when
+      label: Summary
+      description: What needs doing and why, including any technical details or context.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: The checklist that says this is done.
       value: |
         - [ ] 
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Only local exists today; sandbox and production are coming.
+      options:
+        - Local
+        - Sandbox
+        - Production
+  - type: input
+    id: branch
+    attributes:
+      label: Branch and commit
+      description: If local — the branch and short commit hash you saw this on.
+      placeholder: e.g. main @ 8405a55
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests
+      description: How this will be verified. Leave a section empty if it does not apply.
+      value: |
+        #### Manual
+        - [ ] 
+
+        #### Automated
+        - [ ] 
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Anything else pertinent — links, related issues, open questions.
