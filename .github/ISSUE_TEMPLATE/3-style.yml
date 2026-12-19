@@ -1,6 +1,7 @@
 name: "style: Visual change"
 description: Change how something looks — colour, spacing, typography, motion — without changing what it does.
 title: "style: "
+labels: ["design"]
 body:
   - type: markdown
     attributes:

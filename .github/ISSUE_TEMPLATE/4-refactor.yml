@@ -1,6 +1,7 @@
 name: "refactor: Code restructure"
 description: Restructure code without changing what the site does or how it looks.
 title: "refactor: "
+labels: ["maintenance"]
 body:
   - type: markdown
     attributes:

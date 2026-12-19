@@ -1,6 +1,7 @@
 name: "chore: Maintenance"
 description: Tooling, dependencies, config, build or repo housekeeping.
 title: "chore: "
+labels: ["maintenance"]
 body:
   - type: markdown
     attributes:
