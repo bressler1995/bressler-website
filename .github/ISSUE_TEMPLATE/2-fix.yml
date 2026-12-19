@@ -1,0 +1,103 @@
+name: "fix: Bug"
+description: Something is broken or behaves differently than intended.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title format: `fix: <imperative summary>` — e.g. `fix: nav pill drifts after resize`. Fields marked * are required; the rest can be left blank.
+  - type: input
+    id: area
+    attributes:
+      label: Application / feature of interest
+      description: The part of the site this is about. Name more than one if it spans several.
+      placeholder: e.g. nav, hero globe, section spacing, design tokens, search, admin dashboard
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What's going wrong, including any technical details or context.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Only local exists today; sandbox and production are coming.
+      options:
+        - Local
+        - Sandbox
+        - Production
+  - type: input
+    id: branch
+    attributes:
+      label: Branch and commit
+      description: If local — the branch and short commit hash you saw this on.
+      placeholder: e.g. main @ 8405a55
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      description: State the site needs to be in first. Leave blank if none.
+      placeholder: |
+        - e.g. dark mode on, scrolled past the hero
+        - e.g. logged in as an admin, a published record with files
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. Go to ...
+        2. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Both
+        - Light only
+        - Dark only
+        - Not sure
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / device
+      placeholder: e.g. Firefox 140, desktop · Safari, iPhone
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests
+      description: How this will be verified. Leave a section empty if it does not apply.
+      value: |
+        #### Manual
+        - [ ] 
+
+        #### Automated
+        - [ ] 
+  - type: textarea
+    id: visual
+    attributes:
+      label: Visual evidence
+      description: Screenshots or recordings — drag them in. Before/after for visual changes, mockups for new features.
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Anything else pertinent — links, related issues, open questions.
