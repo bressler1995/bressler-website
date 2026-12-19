@@ -11,7 +11,7 @@ import {
 	Sun,
 } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import SearchDialog from '@/components/SearchDialog';
 import type { SearchEntry } from '@/lib/search';
 import {
@@ -250,12 +250,25 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 						compact ? 'p-2' : 'p-3'
 					)}
 				>
+					{/* The logo doubles as a home button, so it's styled as one: the
+					    solid secondary variant (primary belongs to the link pill beside
+					    it), which brings hover, pressed (bg shift + 1px press) and focus
+					    states with it. A plain anchor via buttonVariants, as in the hero
+					    — it's navigation, not an action.
+
+					    A square exactly as tall as the nav links, so the logo and the
+					    link pill share one height. A link is its text-body-sm line box
+					    (0.875rem x 1.6 = 1.4rem) plus py-3 / py-2 (1rem / 0.5rem each
+					    side): 3.4rem at rest, 2.4rem compact. Change the links' type or
+					    padding and these follow by hand. The button's transition-all
+					    animates the size change in step with the bar compacting. */}
 					<a
 						href="/"
+						aria-label="Home"
 						className={cn(
-							'font-heading text-label hover:bg-accent focus-visible:ring-ring/85 dark:focus-visible:ring-ring/50 ml-1 rounded-lg px-3 tracking-tight outline-none focus-visible:ring-[4px]',
-							'transition-all duration-300 motion-reduce:transition-none',
-							compact ? 'py-1.5' : 'py-2.5'
+							buttonVariants({ variant: 'secondary', size: 'icon' }),
+							'tracking-tight duration-300 motion-reduce:transition-none',
+							compact ? 'size-[2.4rem]' : 'size-[3.4rem]'
 						)}
 					>
 						BR

@@ -14,7 +14,7 @@ const buttonVariants = cva(
   // light 1.92:1 (does not). Any ring on a near-white page has to be dark to
   // reach 3:1 — that's a luminance constraint, not a style one — so the light
   // ring cannot be both faint and conformant. Raise this to 85% to restore it.
-  "group/button font-heading inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-body font-bold whitespace-nowrap capitalize transition-all outline-none select-none focus:ring-[4px] focus:ring-ring/40 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button font-heading inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-body font-bold whitespace-nowrap capitalize transition-all outline-none select-none focus:ring-[4px] focus:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
