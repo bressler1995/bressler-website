@@ -31,7 +31,7 @@ export function Approach() {
 			</Badge>
 
 			<h2 className="text-h2 title-rule mt-6">Approach</h2>
-			<p className="text-muted-foreground text-body-lg mt-4 max-w-xl text-pretty">
+			<p className="text-muted-foreground text-body-lg mt-4 max-w-prose text-pretty">
 				Placeholder copy — replace with a real statement of method.
 			</p>
 

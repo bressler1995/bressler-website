@@ -111,6 +111,40 @@ const breakpoints = [
 	{ name: '3xl', value: '100rem / 1600px', use: 'Page shell is maxed out; gutters grow past this.' },
 ];
 
+const ladder = [
+	{ step: '0.5', px: 2 },
+	{ step: '1', px: 4 },
+	{ step: '1.5', px: 6 },
+	{ step: '2', px: 8 },
+	{ step: '2.5', px: 12 },
+	{ step: '3', px: 16 },
+	{ step: '3.5', px: 20 },
+	{ step: '4', px: 24 },
+	{ step: '5', px: 32 },
+	{ step: '6', px: 40 },
+	{ step: '7', px: 48 },
+	{ step: '8', px: 56 },
+	{ step: '9', px: 64 },
+	{ step: '10', px: 72 },
+	{ step: '11', px: 80 },
+	{ step: '12', px: 88 },
+	{ step: '14', px: 104 },
+	{ step: '16', px: 120 },
+];
+
+const spacing = [
+	{
+		token: 'gutter-x',
+		value: '24px → 32px at lg',
+		use: 'Page gutter. Shared by Section, the footer and the nav wrapper, which is what puts their left and right edges on one line. Holds the phone value through tablet — a tablet has a desktop\u2019s vertical room but not its horizontal.',
+	},
+	{
+		token: 'section-y',
+		value: '104px → 120px at md',
+		use: 'Vertical rhythm on every section — steps 14 and 16. Steps up a breakpoint earlier than the gutter, so tablet gets the taller rhythm. Also clears the floating nav, and since sections snap to their own top it doubles as scroll offset for anchor links.',
+	},
+];
+
 const containers = [
 	{ cls: 'max-w-page', value: '1600px', use: 'Page shell — nav, Section, footer.' },
 	{ cls: 'max-w-content', value: '1280px', use: 'Content-led pages: forms, article shells.' },
@@ -168,7 +202,7 @@ const containers = [
 								Every step below is referenced by a semantic token — there are no
 								spare colours in the palette.
 							</p>
-							<div class="mt-3 overflow-x-auto">
+						<div class="mt-3 overflow-x-auto">
 								<table class="w-full text-left">
 									<thead>
 										<tr class="text-muted-foreground text-caption">
@@ -226,7 +260,7 @@ const containers = [
 			<CardContent className="space-y-4">
 				<p class="text-muted-foreground text-body-sm">
 					Components never reference a palette step directly — they use these.
-					That indirection is what lets a single palette serve both themes:
+					That indirection is what lets a single palette serve both themes:{' '}
 					<code>--primary</code> is a different step of the accent in each, but the button
 					only knows <code>bg-primary</code>.
 				</p>
@@ -292,14 +326,27 @@ const containers = [
 				<div class="border-t pt-4">
 					<p class="text-label">Button sizes</p>
 					<p class="text-muted-foreground text-caption mt-1">
-						<strong class="text-foreground">default</strong> (h-10) and
-						<strong class="text-foreground">lg</strong> (h-12) are the standard
-						sizes. <code>xs</code> and <code>sm</code> are compact variants for
-						dense UI like the nav bar — don't use them as page-level actions.
+						Every button is 16px text with 16px horizontal and 8px vertical
+						padding (steps 3 and 2) — horizontal exceeding vertical is what makes a
+						control read as a button rather than a tall chip.{' '}
+						<strong class="text-foreground">mini</strong> takes the same
+						proportions one step down each way (8px / 4px), for dense chrome.
+					</p>
+					<p class="text-muted-foreground text-caption mt-2">
+						There is no <code>lg</code> or <code>sm</code>. Height comes from
+						padding plus the line box rather than a fixed <code>h-*</code>, so a
+						button sizes to its own label — a longer string or a bumped root
+						font stays centred instead of being clipped. Icon-only buttons are
+						the exception and stay fixed squares: no text to size to, and a
+						square keeps them aligned in a row of controls.
+					</p>
+					<p class="text-muted-foreground text-caption mt-2">
+						Casing is enforced by the component (<code>capitalize</code>), so a
+						label reads the same however it was typed at the call site.
 					</p>
 					<div class="mt-3 flex flex-wrap items-end gap-3">
 						{
-							(['xs', 'sm', 'default', 'lg'] as const).map((size) => (
+							(['default', 'mini'] as const).map((size) => (
 								<div class="flex flex-col items-center gap-1.5">
 									<Button size={size}>{size}</Button>
 									<span class="text-muted-foreground font-mono text-caption">
@@ -311,7 +358,7 @@ const containers = [
 					</div>
 					<div class="mt-3 flex flex-wrap items-end gap-3">
 						{
-							(['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const).map((size) => (
+							(['icon', 'icon-mini'] as const).map((size) => (
 								<div class="flex flex-col items-center gap-1.5">
 									<Button size={size} variant="secondary" aria-label={size}>
 										<Star />
@@ -355,7 +402,9 @@ const containers = [
 				<div class="border-t pt-4">
 					<p class="text-label">Badges</p>
 					<p class="text-muted-foreground text-caption mt-1">
-						Status and metadata. Not interactive — use a button if it clicks.
+						Status and metadata. Not interactive — use a button if it clicks. 4px of
+						padding on every side (step 1), and like buttons the height comes from that
+						padding rather than a fixed one, so a badge grows with its text.
 					</p>
 					<div class="mt-3 flex flex-wrap gap-2">
 						<Badge>Default</Badge>
@@ -409,9 +458,9 @@ const containers = [
 					Use the semantic step, not a raw Tailwind size — <code>text-h2</code>,
 					never <code>text-3xl</code>. Each step carries its own size,
 					line-height, letter-spacing <em>and weight</em>, so one utility fully
-					describes the style.
+					describes the style.{' '}
 					<strong class="text-foreground">Nunito</strong> is for headings and
-					controls (buttons, nav links);
+					controls (buttons, nav links);{' '}
 					<strong class="text-foreground">Open Sans</strong> is for everything
 					else. Heading elements get their step automatically, so plain markdown
 					is styled without any classes.
@@ -421,9 +470,9 @@ const containers = [
 					<strong class="text-foreground">
 						Don't set weight by hand on a scale step.
 					</strong>
-					If you reach for <code>font-medium</code>, the step is probably wrong —
-					<code>text-label</code> exists precisely because
-					<code>text-body-sm font-medium</code> was being repeated. Inline
+					If you reach for <code>font-medium</code>, the step is probably wrong —{' '}
+					<code>text-label</code> exists precisely because{' '}
+					<code>text-body-sm font-medium</code> was being repeated. Inline{' '}
 					<code>&lt;strong&gt;</code> is pinned to 600 in the base layer, so
 					emphasis never needs a class either.
 				</p>
@@ -492,10 +541,103 @@ const containers = [
 				</div>
 
 				<div class="border-t pt-4">
+					<p class="text-label">Spacing</p>
+					<p class="text-muted-foreground text-caption mt-1">
+						Spacing runs on our own ladder, not Tailwind's. Stock steps are 4px
+						apart all the way up, which scatters the sizes you actually reach for
+						across high numbers. Ours starts fine and coarsens — 4px, 8px, then
+						8px per step — so the common values sit at low, memorable numbers:{' '}
+						<code>p-3</code> is 16px, <code>p-4</code> 24px, <code>p-5</code> 32px,
+						up to <code>p-16</code> at 120px. Half steps interpolate
+						(<code>p-1.5</code> is 6px, <code>p-2.5</code> 12px).
+					</p>
+					<p class="text-muted-foreground text-caption mt-2">
+						The values live in a private <code>--pad-*</code> namespace and are
+						wired to the utilities by an <code>@utility</code> block, rather than
+						overriding <code>--spacing-*</code> directly. That separation matters:{' '}
+						<code>--spacing-*</code> also backs <code>size-*</code>,{' '}
+						<code>w-*</code>, <code>h-*</code> and <code>inset-*</code>, so
+						redefining it would resize every icon along with the padding —{' '}
+						<code>size-4</code> would go 16px to 24px. Dimensions and positioning
+						stay on the stock 4px scale; only <code>p</code>, <code>m</code>,{' '}
+						<code>gap</code> and <code>space</code> move.
+					</p>
+					<p class="text-muted-foreground text-caption mt-2">
+						16 is the boundary, and it's an edge rather than a guard rail — stock{' '}
+						<code>p-*</code> is open-ended, so a step past the end doesn't error,
+						it quietly reverts to the 4px ladder. Extend the list rather than
+						reaching over it. Values carrying a <em>relationship</em> get a named
+						role token instead, since a bare number hides it.
+					</p>
+							<div class="mt-3 overflow-x-auto">
+							<table class="w-full text-left">
+								<thead>
+									<tr class="text-muted-foreground text-caption">
+										<th class="py-1 pr-4">Step</th>
+										<th class="py-1 pr-4">Value</th>
+										<th class="py-1">Scale</th>
+									</tr>
+								</thead>
+								<tbody>
+									{
+										ladder.map((l) => (
+											<tr class="border-border/60 border-t">
+												<td class="py-1 pr-4 font-mono text-caption whitespace-nowrap">{l.step}</td>
+												<td class="text-muted-foreground py-1 pr-4 font-mono text-caption whitespace-nowrap">
+													{l.px}px
+												</td>
+												<td class="py-1">
+													<span
+														class="bg-primary/70 block h-2 rounded-sm"
+														style={`width:${l.px}px`}
+													/>
+												</td>
+											</tr>
+										))
+									}
+								</tbody>
+							</table>
+						</div>
+						<p class="text-muted-foreground text-caption mt-3">
+							Values carrying a <em>relationship</em> get a named role token on top of
+							the ladder, so retuning one moves everything derived from it.
+						</p>
+					<div class="mt-3 overflow-x-auto">
+						<table class="w-full text-left">
+							<thead>
+								<tr class="text-muted-foreground text-caption">
+									<th class="py-1 pr-4">Utility</th>
+									<th class="py-1 pr-4">Value</th>
+									<th class="py-1">Why it's named</th>
+								</tr>
+							</thead>
+							<tbody>
+								{
+									spacing.map((sp) => (
+										<tr class="border-border/60 border-t align-top">
+											<td class="py-1.5 pr-4 font-mono text-caption">{sp.token}</td>
+											<td class="text-muted-foreground py-1.5 pr-4 font-mono text-caption">
+												{sp.value}
+											</td>
+											<td class="text-muted-foreground py-1.5 text-caption">{sp.use}</td>
+										</tr>
+									))
+								}
+							</tbody>
+						</table>
+					</div>
+					<p class="text-muted-foreground text-caption mt-2">
+						Controls set their own padding. Buttons take their height from
+						padding rather than a fixed <code>h-*</code>, so a button grows with
+						its label instead of clipping it.
+					</p>
+				</div>
+
+				<div class="border-t pt-4">
 					<p class="text-label">Container widths</p>
 					<p class="text-muted-foreground text-caption mt-1">
 						Pick by content type. <code>max-w-page</code> is a shell width, not a
-						reading width — prose inside a full-width section still needs
+						reading width — prose inside a full-width section still needs{' '}
 						<code>max-w-prose</code>.
 					</p>
 					<div class="mt-3 space-y-3">
@@ -536,11 +678,11 @@ const containers = [
 							class="border-border/60 text-caption rounded-lg border border-dashed px-3 py-2"
 						>
 							<span class="short:hidden">
-								Your viewport is <strong>taller</strong> than 600px — the
+								Your viewport is <strong>taller</strong> than 600px — the{' '}
 								<code>short:</code> variant is inactive.
 							</span>
 							<span class="hidden short:inline">
-								Your viewport is <strong>600px or shorter</strong> — the
+								Your viewport is <strong>600px or shorter</strong> — the{' '}
 								<code>short:</code> variant is active right now.
 							</span>
 						</p>
@@ -599,7 +741,7 @@ const containers = [
 					<p class="text-label">Hydration</p>
 					<p class="text-muted-foreground text-caption mt-1">
 						Components are static by default — no <code>client:*</code> means
-						they render to HTML and ship zero JS.
+						they render to HTML and ship zero JS.{' '}
 						<strong class="text-foreground">
 							A client directive applies only where Astro mounts React; nested
 							components can't opt in on their own.
@@ -616,19 +758,19 @@ const containers = [
 					<p class="text-label">Gotchas</p>
 					<ul class="text-muted-foreground text-caption mt-1 list-disc space-y-1 pl-4">
 						<li>
-							React components take <code>className</code>, not
-							<code>class</code>. Astro passes props through verbatim, so
+							React components take <code>className</code>, not{' '}
+							<code>class</code>. Astro passes props through verbatim, so{' '}
 							<code>class</code> silently does nothing.
 						</li>
 						<li>
-							<code>&lt;Button asChild&gt;</code> does not work from
+							<code>&lt;Button asChild&gt;</code> does not work from{' '}
 							<code>.astro</code>: Radix clones a React element child, and Astro
-							hands slot content over as opaque HTML. Use
-							<code>buttonVariants(&#123;…&#125;)</code> on a plain
+							hands slot content over as opaque HTML. Use{' '}
+							<code>buttonVariants(&#123;…&#125;)</code> on a plain{' '}
 							<code>&lt;a&gt;</code> instead.
 						</li>
 						<li>
-							Any new type-scale step must also be registered in
+							Any new type-scale step must also be registered in{' '}
 							<code>lib/utils.ts</code>, or tailwind-merge treats it as a colour
 							and silently strips it inside <code>cn()</code>.
 						</li>

@@ -157,7 +157,13 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 
 	// offsetLeft is relative to the nearest positioned ancestor, which is the
 	// <ul> — so the pill and the measurement share a coordinate space.
-	const measure = React.useCallback(() => {
+	//
+	// `restage` controls whether this measurement re-derives the label's fade
+	// timing. Only a navigation should: a geometry change (the bar compacting,
+	// a resize, fonts landing) moves the pill without any label changing hands,
+	// and recomputing there would hand the incoming label a fade derived from a
+	// few pixels of drift.
+	const measure = React.useCallback((restage = false) => {
 		const active = listRef.current?.querySelector<HTMLElement>(
 			'[data-active="true"]'
 		);
@@ -168,9 +174,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		}
 		const next = { x: active.offsetLeft, w: active.offsetWidth };
 		const prev = prevPill.current;
-		// Only recompute when the pill actually moves; a resize or font reflow
-		// shouldn't restage the colour change.
-		if (prev && (prev.x !== next.x || prev.w !== next.w)) {
+		if (restage && prev && (prev.x !== next.x || prev.w !== next.w)) {
 			setLabelFade(labelTiming(prev, next));
 		}
 		prevPill.current = next;
@@ -179,18 +183,31 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 	}, []);
 
 	React.useLayoutEffect(() => {
-		measure();
+		measure(true);
 		// Enable the transition only after the pill has been placed once.
 		const id = requestAnimationFrame(() => setSlide(true));
 		return () => cancelAnimationFrame(id);
-		// `compact` matters: the bar's padding changes link geometry.
-	}, [measure, path, compact]);
+	}, [measure, path]);
 
 	React.useEffect(() => {
-		window.addEventListener('resize', measure);
+		window.addEventListener('resize', () => measure());
 		// Web fonts land after first paint and change label widths.
-		document.fonts?.ready.then(measure).catch(() => {});
-		return () => window.removeEventListener('resize', measure);
+		document.fonts?.ready.then(() => measure()).catch(() => {});
+		return () => window.removeEventListener('resize', () => measure());
+	}, [measure]);
+
+	// The links' padding is transitioned, so their width is still the *old*
+	// value when a class change lands — measuring synchronously reads a stale
+	// box and the pill never catches up. Watching the list for resizes instead
+	// means the pill tracks the geometry as it animates, whatever caused it:
+	// the bar compacting, a font swap, a viewport change.
+	React.useEffect(() => {
+		const list = listRef.current;
+		if (!list || typeof ResizeObserver === 'undefined') return;
+		const ro = new ResizeObserver(() => measure());
+		ro.observe(list);
+		for (const child of Array.from(list.children)) ro.observe(child);
+		return () => ro.disconnect();
 	}, [measure]);
 
 	React.useEffect(() => {
@@ -222,7 +239,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 
 	return (
 		<>
-			<header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+			<header className="gutter-x fixed inset-x-0 top-4 z-50 flex justify-center">
 				<nav
 					aria-label="Main"
 					// rounded-xl matches Card — the nav is a surface, so it takes the
@@ -302,7 +319,14 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 										// keeps the bar's own 300ms so it stays in step when the nav
 										// compacts.
 										'[transition-property:color,padding] [transition-timing-function:ease-out,var(--ease-slide)] motion-reduce:transition-none',
-										compact ? 'py-1.5' : 'py-2.5',
+										// 16px all round at rest — step 3 on our ladder, see the
+										// --pad-* scale in global.css. Only the vertical padding
+										// shrinks: if the links narrowed too, every label would shift
+										// left and the pill would have to chase a moving width
+										// mid-scroll, which read as a wobble. Holding the horizontal
+										// fixed means the track's geometry is stable and only the
+										// bar's height changes.
+										compact ? 'py-2' : 'py-3',
 										// The pill supplies the active background, so the link
 										// only owns its text colour. Inactive links get no
 										// background of their own — a hover fill would cover
@@ -321,7 +345,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 					<div className="ml-auto flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size={compact ? 'icon-sm' : 'icon'}
+							size={compact ? 'icon-mini' : 'icon'}
 							aria-label="Search"
 							onClick={() => setSearchOpen(true)}
 						>
@@ -330,20 +354,18 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 
 						<Button
 							variant="ghost"
-							size={compact ? 'icon-sm' : 'icon'}
+							size={compact ? 'icon-mini' : 'icon'}
 							aria-label="Toggle theme"
 							onClick={toggleTheme}
 						>
 							{isDark ? <Sun /> : <Moon />}
 						</Button>
 
-						{/* Steps down with the bar, but stays one notch above the icon
-						    buttons beside it — it's the call to action, not chrome. */}
-						<Button
-							variant={'outline'}
-							size={compact ? 'sm' : 'default'}
-							onClick={() => go('/contact')}
-						>
+						{/* Fixed size: `mini` and `default` share their vertical padding,
+						    so swapping between them would change the width without changing
+						    the height — a sideways twitch rather than a shrink. The bar
+						    still compacts via its own padding, the links and the icons. */}
+						<Button variant={'outline'} onClick={() => go('/contact')}>
 							Hire me
 						</Button>
 
@@ -352,7 +374,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 							<SheetTrigger asChild>
 								<Button
 									variant="ghost"
-									size={compact ? 'icon-sm' : 'icon'}
+									size={compact ? 'icon-mini' : 'icon'}
 									aria-label="Open menu"
 									className="md:hidden"
 								>

@@ -8,7 +8,13 @@ const buttonVariants = cva(
   // Focus ring is declared here and nowhere else — see --ring in global.css.
   // Unlike the border colour below, one shared value is the point: a ring that
   // changed hue per variant made tabbing read as several different indicators.
-  "group/button font-heading inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-bold whitespace-nowrap transition-all outline-none select-none focus:ring-[4px] focus:ring-ring/85 dark:focus:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  //
+  // 40% is a deliberate choice for weight over conformance. Measured against
+  // the page: dark 3.05:1 (passes WCAG 1.4.11's 3:1 for a focus indicator),
+  // light 1.92:1 (does not). Any ring on a near-white page has to be dark to
+  // reach 3:1 — that's a luminance constraint, not a style one — so the light
+  // ring cannot be both faint and conformant. Raise this to 85% to restore it.
+  "group/button font-heading inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-body font-bold whitespace-nowrap capitalize transition-all outline-none select-none focus:ring-[4px] focus:ring-ring/40 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -39,24 +45,21 @@ const buttonVariants = cva(
           "border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
         link: "border-transparent text-primary underline-offset-4 hover:underline",
       },
-      // Size scale. `default` and `lg` are the standard, comfortable sizes;
-      // `xs` and `sm` are the compact variants for dense UI (nav bars, toolbars,
-      // table rows). Each step changes height *and* horizontal padding — the
-      // upstream scale kept px-2.5 across default and lg, so `lg` never read as
-      // a larger button.
+      // One padding for every button: 12px horizontal, 8px vertical, on 16px
+      // text. Horizontal exceeds vertical, which is what makes a control read
+      // as a button rather than a tall chip. Height falls out of the padding
+      // plus the line box rather than a fixed `h-*`, so a button grows with its
+      // own label instead of clipping it.
       size: {
         default:
-          "h-10 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-[min(var(--radius-md),12px)] px-3 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-12 gap-2 px-6 text-base has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-5",
-        // Icon sizes mirror the heights above so mixed rows line up.
+          "gap-2 px-3 py-2 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
+        // The same proportions, one step down each way. For dense chrome.
+        mini: "gap-1 rounded-[min(var(--radius-md),12px)] px-2 py-1 in-data-[slot=button-group]:rounded-lg",
+        // Icon-only buttons stay fixed squares: there's no text to size to, and
+        // a square is what keeps them optically aligned in a row of controls.
         icon: "size-10",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-8 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-lg": "size-12 [&_svg:not([class*='size-'])]:size-5",
+        "icon-mini":
+          "size-8 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

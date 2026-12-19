@@ -54,9 +54,13 @@ export function Section({
 			className={cn(
 				// `relative` anchors anything passed as `background`.
 				'relative flex min-h-dvh w-full snap-start flex-col',
-				// Top padding clears the floating nav; sections snap to their own
-				// top, so this doubles as scroll offset for anchor links.
-				'px-6 pt-28 pb-16',
+				// Both defined in global.css, and they step at different breakpoints:
+				// the gutter is 24px until lg, the vertical rhythm 104px until md.
+				// A tablet has a desktop's vertical room but not its horizontal, so
+				// it takes the taller rhythm while keeping the phone's gutter. The
+				// vertical padding also clears the floating nav — sections snap to
+				// their own top, so it doubles as scroll offset for anchor links.
+				'gutter-x section-y',
 				align === 'center' ? 'justify-center' : 'justify-start',
 				surfaces[surface],
 				className
