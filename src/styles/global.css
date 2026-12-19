@@ -108,6 +108,27 @@
   }
 }
 
+/* Secondary gradient fill — the nav logo's dimensional alternative to the
+   flat secondary button. Built from the --secondary-* tokens rather than fixed
+   colours, so it follows the theme (and a slate section's override) on its own.
+
+   The hover and active tokens are only a few shades apart, too close to read as
+   a gradient by themselves, so the dark end is pushed 20% toward black. The
+   light end stays the unmixed hover token: white text has to hold contrast
+   there, and lightening it further would cost that.
+
+   Only background-image lives here. States are applied at the call site with
+   brightness and shadow utilities, because a gradient can't be transitioned
+   but filter and box-shadow can, and Tailwind's shadow utilities compose with
+   the focus ring where a raw box-shadow here would overwrite it. */
+@utility gradient-secondary {
+  background-image: linear-gradient(
+    to bottom right,
+    var(--secondary-hover),
+    color-mix(in oklab, var(--secondary-active), black 20%)
+    );
+  }
+
 /* Section surfaces. More than a background: a slate section is light enough
    that two tokens have to be retargeted inside it, so the utility carries those
    overrides rather than every call site remembering them. */

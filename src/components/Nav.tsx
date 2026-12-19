@@ -250,11 +250,18 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 						compact ? 'p-2' : 'p-3'
 					)}
 				>
-					{/* The logo doubles as a home button, so it's styled as one: the
-					    solid secondary variant (primary belongs to the link pill beside
-					    it), which brings hover, pressed (bg shift + 1px press) and focus
-					    states with it. A plain anchor via buttonVariants, as in the hero
-					    — it's navigation, not an action.
+					{/* The logo doubles as a home button, so it's styled as one. It
+					    takes the secondary variant (primary belongs to the link pill
+					    beside it) for its text colour, focus ring and 1px press, with a
+					    secondary gradient painted over the flat fill so it reads as
+					    dimensional next to the flat nav controls — see
+					    gradient-secondary in global.css. A plain anchor via
+					    buttonVariants, as in the hero — it's navigation, not an action.
+
+					    States, since the gradient itself can't transition:
+					      rest    soft drop shadow + 1px white inner highlight on top
+					      hover   brightens 10%
+					      press   darkens 5%, drop shadow removed — it sinks
 
 					    A square exactly as tall as the nav links, so the logo and the
 					    link pill share one height. A link is its text-body-sm line box
@@ -267,6 +274,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 						aria-label="Home"
 						className={cn(
 							buttonVariants({ variant: 'secondary', size: 'icon' }),
+							'gradient-secondary inset-shadow-2xs inset-shadow-white/20 shadow-sm hover:brightness-110 active:shadow-none active:brightness-95',
 							'tracking-tight duration-300 motion-reduce:transition-none',
 							compact ? 'size-[2.4rem]' : 'size-[3.4rem]'
 						)}
