@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { navigate } from 'astro:transitions/client';
 import {
+	ArrowLeft,
+	ArrowUp,
 	FolderGit2,
 	Home,
 	Mail,
@@ -11,7 +13,7 @@ import {
 	Sun,
 } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import SearchDialog from '@/components/SearchDialog';
 import type { SearchEntry } from '@/lib/search';
 import {
@@ -22,6 +24,7 @@ import {
 	SheetTrigger,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { scrollToTop } from '@/scripts/scroll-sections';
 
 /**
  * Slide timing. The label's colour change is derived from the pill's geometry
@@ -148,10 +151,17 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		// bar is persisted across navigations, so letting it ease between states
 		// keeps it reading as one continuous shell rather than a new page's
 		// header appearing at a different size.
-		document.addEventListener('astro:after-swap', sync);
+		// The path updates in the same commit, because the logo button depends on
+		// both: otherwise opening a post from a scrolled list flashes BR between
+		// the up arrow and the back arrow.
+		const onSwap = () => {
+			sync();
+			setPath(window.location.pathname);
+		};
+		document.addEventListener('astro:after-swap', onSwap);
 		return () => {
 			window.removeEventListener('scroll', sync);
-			document.removeEventListener('astro:after-swap', sync);
+			document.removeEventListener('astro:after-swap', onSwap);
 		};
 	}, []);
 
@@ -234,8 +244,32 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		navigate(href);
 	};
 
+	// Only the scrolled state is intercepted; at the top the logo is a plain
+	// link. Modified clicks keep their browser meaning (new tab, new window).
+	const onLogoClick = (e: React.MouseEvent) => {
+		if (!compact || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		scrollToTop();
+	};
+
 	const isActive = (href: string) =>
 		href === '/' ? path === '/' : path.startsWith(href);
+
+	// The list page a blog post or project belongs to; undefined everywhere else.
+	const parent = links.find(
+		({ href }) =>
+			(href === '/blog' || href === '/projects') &&
+			path.startsWith(`${href}/`) &&
+			path.length > href.length + 1
+	);
+
+	// What the logo button currently is. Scrolling wins over everything: back to
+	// top first, then back to the list (on a post or project) or home.
+	const logo = compact
+		? { mode: 'top', href: '#top', label: 'Back to top' }
+		: parent
+			? { mode: 'back', href: parent.href, label: `Back to ${parent.label}` }
+			: { mode: 'home', href: '/', label: 'Home' };
 
 	return (
 		<>
@@ -250,15 +284,68 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 						compact ? 'p-2' : 'p-3'
 					)}
 				>
+					{/* The logo doubles as a home button, so it's styled as one. It
+					    takes the secondary variant (primary belongs to the link pill
+					    beside it) for its text colour, focus ring and 1px press, with a
+					    secondary gradient painted over the flat fill so it reads as
+					    dimensional next to the flat nav controls — see
+					    gradient-secondary in global.css. A plain anchor via
+					    buttonVariants, as in the hero — it's navigation, not an action.
+
+					    States, since the gradient itself can't transition:
+					      rest    soft drop shadow + 1px white inner highlight on top
+					      hover   brightens 10%
+					      press   darkens 5%, drop shadow removed — it sinks
+
+					    A square exactly as tall as the nav links, so the logo and the
+					    link pill share one height. A link is its text-body-sm line box
+					    (0.875rem x 1.6 = 1.4rem) plus py-3 / py-2 (1rem / 0.5rem each
+					    side): 3.4rem at rest, 2.4rem compact. Change the links' type or
+					    padding and these follow by hand. The button's transition-all
+					    animates the size change in step with the bar compacting.
+
+					    It has three modes (see `logo` above): BR links home, a left
+					    arrow links from a post or project to its list, and once the page
+					    is scrolled an up arrow returns to the top. The list is a real
+					    link rather than history.back(), so it works for someone who
+					    landed on the post directly. Glyphs slide the way they point. It
+					    stays one element so keyboard focus survives the swap. */}
 					<a
-						href="/"
+						href={logo.href}
+						aria-label={logo.label}
+						onClick={onLogoClick}
 						className={cn(
-							'font-heading text-label hover:bg-accent focus-visible:ring-ring/85 dark:focus-visible:ring-ring/50 ml-1 rounded-lg px-3 tracking-tight outline-none focus-visible:ring-[4px]',
-							'transition-all duration-300 motion-reduce:transition-none',
-							compact ? 'py-1.5' : 'py-2.5'
+							buttonVariants({ variant: 'secondary', size: 'icon' }),
+							'gradient-secondary inset-shadow-2xs inset-shadow-white/20 shadow-sm hover:brightness-110 active:shadow-none active:brightness-95',
+							'relative overflow-hidden tracking-tight duration-300 motion-reduce:transition-none',
+							compact ? 'size-[2.4rem]' : 'size-[3.4rem]'
 						)}
 					>
-						BR
+						<span
+							aria-hidden="true"
+							className={cn(
+								'transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								logo.mode === 'top' && '-translate-y-full opacity-0',
+								logo.mode === 'back' && '-translate-x-full opacity-0'
+							)}
+						>
+							BR
+						</span>
+						<ArrowLeft
+							aria-hidden="true"
+							className={cn(
+								'absolute size-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								logo.mode === 'top' && '-translate-y-full opacity-0',
+								logo.mode === 'home' && 'translate-x-full opacity-0'
+							)}
+						/>
+						<ArrowUp
+							aria-hidden="true"
+							className={cn(
+								'absolute size-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								logo.mode !== 'top' && 'translate-y-full opacity-0'
+							)}
+						/>
 					</a>
 
 					{/* Desktop links — a track with one sliding selection. `relative`

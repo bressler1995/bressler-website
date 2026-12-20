@@ -35,6 +35,23 @@ const easeInOutCubic = (t: number) =>
 
 let teardown: (() => void) | null = null;
 
+/** The current page's section animator; null when this module has bailed out. */
+let animateToSection: ((index: number) => void) | null = null;
+
+/**
+ * Return to the top with the same easing as section changes. Pages where the
+ * section scrolling is off (single-section, opted out, reduced motion) fall back
+ * to the browser's own scroll.
+ */
+export function scrollToTop() {
+	if (animateToSection) {
+		animateToSection(0);
+		return;
+	}
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+}
+
 export function initScrollSections() {
 	// The router keeps this module alive across navigations, so always detach
 	// the previous page's listeners before binding new ones.
@@ -107,6 +124,7 @@ export function initScrollSections() {
 
 		frame = requestAnimationFrame(step);
 	};
+	animateToSection = animateTo;
 
 	/**
 	 * Sections taller than the viewport must stay freely scrollable, otherwise
@@ -309,6 +327,7 @@ export function initScrollSections() {
 	teardown = () => {
 		cancelAnimationFrame(frame);
 		animating = false;
+		animateToSection = null;
 		root.classList.remove('js-scroll');
 		window.removeEventListener('wheel', onWheel);
 		window.removeEventListener('touchstart', onTouchStart);
