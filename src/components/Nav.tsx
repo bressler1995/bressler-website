@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { navigate } from 'astro:transitions/client';
 import {
+	ArrowLeft,
 	ArrowUp,
 	FolderGit2,
 	Home,
@@ -150,10 +151,17 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		// bar is persisted across navigations, so letting it ease between states
 		// keeps it reading as one continuous shell rather than a new page's
 		// header appearing at a different size.
-		document.addEventListener('astro:after-swap', sync);
+		// The path updates in the same commit, because the logo button depends on
+		// both: otherwise opening a post from a scrolled list flashes BR between
+		// the up arrow and the back arrow.
+		const onSwap = () => {
+			sync();
+			setPath(window.location.pathname);
+		};
+		document.addEventListener('astro:after-swap', onSwap);
 		return () => {
 			window.removeEventListener('scroll', sync);
-			document.removeEventListener('astro:after-swap', sync);
+			document.removeEventListener('astro:after-swap', onSwap);
 		};
 	}, []);
 
@@ -236,7 +244,7 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 		navigate(href);
 	};
 
-	// Only the scrolled state is intercepted; at the top the logo is a plain home
+	// Only the scrolled state is intercepted; at the top the logo is a plain
 	// link. Modified clicks keep their browser meaning (new tab, new window).
 	const onLogoClick = (e: React.MouseEvent) => {
 		if (!compact || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -246,6 +254,22 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 
 	const isActive = (href: string) =>
 		href === '/' ? path === '/' : path.startsWith(href);
+
+	// The list page a blog post or project belongs to; undefined everywhere else.
+	const parent = links.find(
+		({ href }) =>
+			(href === '/blog' || href === '/projects') &&
+			path.startsWith(`${href}/`) &&
+			path.length > href.length + 1
+	);
+
+	// What the logo button currently is. Scrolling wins over everything: back to
+	// top first, then back to the list (on a post or project) or home.
+	const logo = compact
+		? { mode: 'top', href: '#top', label: 'Back to top' }
+		: parent
+			? { mode: 'back', href: parent.href, label: `Back to ${parent.label}` }
+			: { mode: 'home', href: '/', label: 'Home' };
 
 	return (
 		<>
@@ -280,12 +304,15 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 					    padding and these follow by hand. The button's transition-all
 					    animates the size change in step with the bar compacting.
 
-					    Once the page is scrolled it becomes a back-to-top button: BR
-					    slides out upwards as an arrow follows it in. It stays one
-					    element so keyboard focus survives the swap. */}
+					    It has three modes (see `logo` above): BR links home, a left
+					    arrow links from a post or project to its list, and once the page
+					    is scrolled an up arrow returns to the top. The list is a real
+					    link rather than history.back(), so it works for someone who
+					    landed on the post directly. Glyphs slide the way they point. It
+					    stays one element so keyboard focus survives the swap. */}
 					<a
-						href={compact ? '#top' : '/'}
-						aria-label={compact ? 'Back to top' : 'Home'}
+						href={logo.href}
+						aria-label={logo.label}
 						onClick={onLogoClick}
 						className={cn(
 							buttonVariants({ variant: 'secondary', size: 'icon' }),
@@ -298,16 +325,25 @@ export default function Nav({ searchIndex }: { searchIndex: SearchEntry[] }) {
 							aria-hidden="true"
 							className={cn(
 								'transition-[translate,opacity] duration-300 motion-reduce:transition-none',
-								compact && '-translate-y-full opacity-0'
+								logo.mode === 'top' && '-translate-y-full opacity-0',
+								logo.mode === 'back' && '-translate-x-full opacity-0'
 							)}
 						>
 							BR
 						</span>
+						<ArrowLeft
+							aria-hidden="true"
+							className={cn(
+								'absolute size-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none',
+								logo.mode === 'top' && '-translate-y-full opacity-0',
+								logo.mode === 'home' && 'translate-x-full opacity-0'
+							)}
+						/>
 						<ArrowUp
 							aria-hidden="true"
 							className={cn(
 								'absolute size-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none',
-								!compact && 'translate-y-full opacity-0'
+								logo.mode !== 'top' && 'translate-y-full opacity-0'
 							)}
 						/>
 					</a>
